@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'rest-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['rest-service:8081']
+        labels:
+          service: rest-service
+
+  - job_name: 'producer-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['producer-service:8082']
+        labels:
+          service: producer-service
+
+  - job_name: 'consumer-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['consumer-service:8083']
+        labels:
+          service: consumer-service

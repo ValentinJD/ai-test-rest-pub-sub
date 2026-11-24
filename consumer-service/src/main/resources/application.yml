@@ -9,14 +9,24 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       auto-offset-reset: earliest
 
+server:
+  port: 8083
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      service: ${OTEL_SERVICE_NAME:consumer-service}
+  endpoint:
+    prometheus:
+      enabled: true
 
 logging:
   level:
     ru.service.t.consumer: DEBUG
+    org.springframework.kafka: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - traceId=%X{traceId:-} spanId=%X{spanId:-} %msg%n"

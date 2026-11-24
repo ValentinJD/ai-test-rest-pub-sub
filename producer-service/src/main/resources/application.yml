@@ -12,11 +12,20 @@ spring:
     scheduling:
       enabled: true
 
+server:
+  port: 8082
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      service: ${OTEL_SERVICE_NAME:producer-service}
+  endpoint:
+    prometheus:
+      enabled: true
 
 logging:
   level:

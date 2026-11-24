@@ -78,8 +78,8 @@ services:
       - "4318:4318"
     command: -config.file=/etc/tempo-config.yml
     volumes:
-      - ./grafana/tempo-config.yml:/etc/tempo-config.yml
-      - tempo-data:/tmp/tempo
+      - ./grafana/tempo-config.yml:/etc/tempo-config.yml:ro
+      - tempo-data:/var/tempo
     networks:
       - demo-network
 
@@ -88,6 +88,19 @@ services:
     ports:
       - "3101:3100"
     command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - demo-network
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
     networks:
       - demo-network
 

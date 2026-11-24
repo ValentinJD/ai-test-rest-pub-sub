@@ -20,10 +20,9 @@ ingester:
 compactor:
   compaction:
     compaction_window: 1h
-    blocks_max_duration: 1h
 
 storage:
   trace:
     backend: local
     local:
-      path: /tmp/tempo/blocks
+      path: /var/tempo
