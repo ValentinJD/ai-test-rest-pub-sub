@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.1
@@ -31,14 +29,15 @@ services:
 
   rest-service:
     build:
-      context: ./rest-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: rest-service/Dockerfile
     ports:
       - "8081:8081"
     environment:
-      SPRING_KAFKA_BOOTSTRAP-SERVERS: kafka:29092
-      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: rest-service
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       - kafka
     networks:
@@ -46,12 +45,13 @@ services:
 
   producer-service:
     build:
-      context: ./producer-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: producer-service/Dockerfile
     environment:
-      SPRING_KAFKA_BOOTSTRAP-SERVERS: kafka:29092
-      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: producer-service
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       - kafka
     networks:
@@ -59,12 +59,13 @@ services:
 
   consumer-service:
     build:
-      context: ./consumer-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: consumer-service/Dockerfile
     environment:
-      SPRING_KAFKA_BOOTSTRAP-SERVERS: kafka:29092
-      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: consumer-service
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       - kafka
     networks:

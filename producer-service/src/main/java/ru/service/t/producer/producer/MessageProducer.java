@@ -1,7 +1,5 @@
 package ru.service.t.producer.producer;
 
-import io.opentelemetry.api.trace.Span;
-import io.opentelemetry.api.trace.Tracer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -18,24 +16,16 @@ public class MessageProducer {
     private static final String TOPIC = "messages";
 
     private final KafkaTemplate<String, String> kafkaTemplate;
-    private final Tracer tracer;
 
-    public MessageProducer(KafkaTemplate<String, String> kafkaTemplate, Tracer tracer) {
+    public MessageProducer(KafkaTemplate<String, String> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
-        this.tracer = tracer;
     }
 
     public Mono<String> produce(String content) {
         String messageId = UUID.randomUUID().toString();
 
         return Mono.fromCallable(() -> {
-            Span currentSpan = Span.current();
-            String traceId = currentSpan.getSpanContext().isValid()
-                    ? currentSpan.getSpanContext().getTraceId()
-                    : "no-trace";
-
             ProducerRecord<String, String> record = new ProducerRecord<>(TOPIC, messageId, content);
-            record.headers().add("traceId", traceId.getBytes());
 
             CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(record);
 
