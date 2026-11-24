@@ -18,6 +18,11 @@ flowchart LR
     OTLP --> Tempo["⏱️ Tempo\n:3100, :4318\nTracing"]
     Tempo --> Grafana["📊 Grafana\n:3000"]
     Kafka --> ZK["🗂️ Zookeeper\n:2181"]
+    REST -.-> PROM["📈 Micrometer\nPrometheus"]
+    Producer -.-> PROM
+    Consumer -.-> PROM
+    PROM --> Prometheus["📊 Prometheus\n:9090\nMetrics"]
+    Prometheus --> Grafana
 ```
 
 ### Data Flow
@@ -94,6 +99,7 @@ flowchart TB
 | **Tracing** | Grafana Tempo (OTLP) | 3100, 4318 |
 | **Logging** | Grafana Loki | 3101 |
 | **Dashboard** | Grafana | 3000 |
+| **Metrics** | Prometheus | 9090 |
 | **Message Broker** | Apache Kafka | 9092 |
 | **Coordination** | Zookeeper | 2181 |
 
@@ -246,6 +252,35 @@ docker-compose exec kafka kafka-console-consumer.sh `
 
 - **Tempo** — tracing (default)
 - **Loki** — logging
+- **Prometheus** — metrics (JVM, HTTP, Kafka, process)
+
+---
+
+### Метрики (Prometheus)
+
+Prometheus автоматически собирает метрики со всех сервисов через `/actuator/prometheus`.
+
+**Доступные метрики:**
+- **JVM** — память, GC, потоки, загрузка классов
+- **HTTP** — запросы, latency, статус-коды
+- **Kafka** — producer/consumer latency, throughput
+- **Process** — CPU, uptime, файловые дескрипторы
+- **Logback** — количество логов по уровням
+
+**Проверка метрик:**
+```powershell
+# Prometheus UI: http://localhost:9090
+# Query: up
+# Query: jvm_memory_used_bytes{service=`"rest-service`"}
+# Query: http_server_requests_seconds_count
+```
+
+**Доступные endpoints:**
+| Сервис | URL | Порт |
+|--------|-----|------|
+| REST | `/actuator/prometheus` | 8081 |
+| Producer | `/actuator/prometheus` | 8082 |
+| Consumer | `/actuator/prometheus` | 8083 |
 
 ---
 
@@ -446,3 +481,4 @@ curl -X POST http://localhost:8081/api/messages `
 - **Grafana Tempo** (distributed tracing)
 - **Grafana Loki** (log aggregation)
 - **Docker + Docker Compose** (containerization)
+- **Micrometer + Prometheus** (metrics collection)
