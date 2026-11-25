@@ -37,11 +37,21 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: rest-service
       OTEL_TRACES_EXPORTER: otlp
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
     depends_on:
       - kafka
     networks:
       - demo-network
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - ./otel-agent.jar:/app/otel-agent.jar:ro
+      - rest-service-logs:/var/log/app/rest-service
 
   producer-service:
     build:
@@ -51,11 +61,21 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: producer-service
       OTEL_TRACES_EXPORTER: otlp
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
     depends_on:
       - kafka
     networks:
       - demo-network
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - ./otel-agent.jar:/app/otel-agent.jar:ro
+      - producer-service-logs:/var/log/app/producer-service
 
   consumer-service:
     build:
@@ -65,17 +85,28 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: consumer-service
       OTEL_TRACES_EXPORTER: otlp
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
     depends_on:
       - kafka
     networks:
       - demo-network
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - ./otel-agent.jar:/app/otel-agent.jar:ro
+      - consumer-service-logs:/var/log/app/consumer-service
 
   tempo:
     image: grafana/tempo:2.6.1
     ports:
       - "3100:3100"
       - "4318:4318"
+      - "4317:4317"
     command: -config.file=/etc/tempo-config.yml
     volumes:
       - ./grafana/tempo-config.yml:/etc/tempo-config.yml:ro
@@ -104,6 +135,22 @@ services:
     networks:
       - demo-network
 
+  fluent-bit:
+    build:
+      context: ./grafana/fluent-bit
+      dockerfile: Dockerfile
+    ports:
+      - "2020:2020"
+    volumes:
+      - rest-service-logs:/var/log/app/rest-service:ro
+      - producer-service-logs:/var/log/app/producer-service:ro
+      - consumer-service-logs:/var/log/app/consumer-service:ro
+      - fluent-bit-db:/var/log
+    depends_on:
+      - loki
+    networks:
+      - demo-network
+
   grafana:
     image: grafana/grafana:11.3.0
     ports:
@@ -118,6 +165,7 @@ services:
     depends_on:
       - tempo
       - loki
+      - fluent-bit
     networks:
       - demo-network
 
@@ -127,3 +175,7 @@ networks:
 
 volumes:
   tempo-data:
+  fluent-bit-db:
+  rest-service-logs:
+  producer-service-logs:
+  consumer-service-logs:

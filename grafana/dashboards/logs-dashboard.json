@@ -82,7 +82,7 @@
             "type": "loki",
             "uid": "Loki"
           },
-          "expr": "count_over_time({app=~\"$service\"}[$__rate_interval])",
+          "expr": "sum by (app) (count_over_time({app=~\".+\"}[5m]))",
           "refId": "A"
         }
       ]
@@ -143,7 +143,7 @@
             "type": "loki",
             "uid": "Loki"
           },
-          "expr": "sum by (level) (count_over_time({app=~\"$service\"} |~ \"level=(?P<level>INFO|WARN|ERROR|DEBUG)\" [$__rate_interval]))",
+          "expr": "sum by (detected_level) (count_over_time({app=~\".+\"}[5m]))",
           "refId": "A"
         }
       ]
@@ -168,7 +168,7 @@
             "type": "loki",
             "uid": "Loki"
           },
-          "expr": "{app=~\"$service\"} | line_format \"{{.timestamp}} {{.level}} {{.logger}} {{.message}} traceId={{.traceId}} spanId={{.spanId}}\"",
+          "expr": "{app=~\".+\"}",
           "refId": "A",
           "maxLines": 100
         }
@@ -189,31 +189,7 @@
   "style": "dark",
   "tags": ["logs", "loki"],
   "templating": {
-    "list": [
-      {
-        "current": {
-          "selected": true,
-          "text": ["All"],
-          "value": ["$__all"]
-        },
-        "datasource": {
-          "type": "loki",
-          "uid": "Loki"
-        },
-        "definition": "label_values({app=~\"$service\"}, app)",
-        "hide": 0,
-        "includeAll": true,
-        "multi": true,
-        "name": "service",
-        "options": [],
-        "query": "label_values({app=~\"$service\"}, app)",
-        "refresh": 2,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      }
-    ]
+    "list": []
   },
   "time": {
     "from": "now-1h",

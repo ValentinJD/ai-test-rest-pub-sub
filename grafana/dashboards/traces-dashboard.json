@@ -64,13 +64,13 @@
       "id": 1,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "max"],
+          "calcs": ["lastNotNull"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi",
+          "mode": "single",
           "sort": "none"
         }
       },
@@ -82,7 +82,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "expr": "count_over_time({service=~\"$service\"}[$__rate_interval])",
+          "query": "{service=~\".+\"}",
           "refId": "A"
         }
       ]
@@ -128,10 +128,6 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
               }
             ]
           },
@@ -148,13 +144,13 @@
       "id": 2,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "max"],
+          "calcs": ["lastNotNull"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi",
+          "mode": "single",
           "sort": "none"
         }
       },
@@ -166,7 +162,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "expr": "count_over_time({service=~\"$service\"} | status.code=ERROR [$__rate_interval])",
+          "query": "{service=~\".+\"} | status.code=ERROR",
           "refId": "A"
         }
       ]
@@ -212,14 +208,10 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80
               }
             ]
           },
-          "unit": "traces"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -232,17 +224,17 @@
       "id": 3,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "max"],
+          "calcs": ["lastNotNull", "max"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi",
+          "mode": "single",
           "sort": "none"
         }
       },
-      "title": "Slow Traces (>500ms)",
+      "title": "Trace Duration",
       "type": "timeseries",
       "targets": [
         {
@@ -250,7 +242,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "expr": "count_over_time({service=~\"$service\"} [>500ms] [$__rate_interval])",
+          "query": "{service=~\".+\"} | duration > 500ms",
           "refId": "A"
         }
       ]
@@ -275,7 +267,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "query": "{service=~\"$service\"}",
+          "query": "{service=~\".+\"}",
           "refId": "A"
         }
       ],
@@ -315,36 +307,12 @@
       }
     }
   ],
-  "refresh": "5s",
+  "refresh": "30s",
   "schemaVersion": 39,
   "style": "dark",
   "tags": ["tracing", "tempo", "opentelemetry"],
   "templating": {
-    "list": [
-      {
-        "current": {
-          "selected": true,
-          "text": ["All"],
-          "value": ["$__all"]
-        },
-        "datasource": {
-          "type": "tempo",
-          "uid": "Tempo"
-        },
-        "definition": "query_result(topk(10, count by (service) (otel_service_name)))",
-        "hide": 0,
-        "includeAll": true,
-        "multi": true,
-        "name": "service",
-        "options": [],
-        "query": "query_result(topk(10, count by (service) (otel_service_name)))",
-        "refresh": 2,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      }
-    ]
+    "list": []
   },
   "time": {
     "from": "now-1h",
