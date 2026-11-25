@@ -6,5 +6,6 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/consumer-service/target/consumer-service-*.jar app.jar
+COPY ../otel-agent.jar /app/otel-agent.jar
 EXPOSE 8083
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "java -javaagent:/app/otel-agent.jar -Dotel.java.disabled-instrumentations=log4j-context-data,jboss-logmanager,log4j2,slf4j,logback -jar app.jar"]

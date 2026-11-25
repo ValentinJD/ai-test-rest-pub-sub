@@ -37,9 +37,10 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: rest-service
       OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
-      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     depends_on:
       - kafka
     networks:
@@ -50,7 +51,6 @@ services:
         max-size: "10m"
         max-file: "3"
     volumes:
-      - ./otel-agent.jar:/app/otel-agent.jar:ro
       - rest-service-logs:/var/log/app/rest-service
 
   producer-service:
@@ -61,9 +61,10 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: producer-service
       OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
-      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     depends_on:
       - kafka
     networks:
@@ -74,7 +75,6 @@ services:
         max-size: "10m"
         max-file: "3"
     volumes:
-      - ./otel-agent.jar:/app/otel-agent.jar:ro
       - producer-service-logs:/var/log/app/producer-service
 
   consumer-service:
@@ -85,9 +85,10 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: consumer-service
       OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
-      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     depends_on:
       - kafka
     networks:
@@ -98,7 +99,6 @@ services:
         max-size: "10m"
         max-file: "3"
     volumes:
-      - ./otel-agent.jar:/app/otel-agent.jar:ro
       - consumer-service-logs:/var/log/app/consumer-service
 
   tempo:
