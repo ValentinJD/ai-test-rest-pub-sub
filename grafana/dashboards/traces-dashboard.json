@@ -82,87 +82,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "query": "{service=~\".+\"}",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "datasource": {
-        "type": "tempo",
-        "uid": "Tempo"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "traces"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 0
-      },
-      "id": 2,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "title": "Error Traces",
-      "type": "timeseries",
-      "targets": [
-        {
-          "datasource": {
-            "type": "tempo",
-            "uid": "Tempo"
-          },
-          "query": "{service=~\".+\"} | status.code=ERROR",
+          "query": "{resource.service.name=~\".+\"}",
           "refId": "A"
         }
       ]
@@ -218,10 +138,10 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
-        "y": 8
+        "x": 12,
+        "y": 0
       },
-      "id": 3,
+      "id": 2,
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "max"],
@@ -242,7 +162,7 @@
             "type": "tempo",
             "uid": "Tempo"
           },
-          "query": "{service=~\".+\"} | duration > 500ms",
+          "query": "{resource.service.name=~\".+\"}",
           "refId": "A"
         }
       ]
@@ -252,58 +172,78 @@
         "type": "tempo",
         "uid": "Tempo"
       },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
+        "w": 24,
+        "x": 0,
         "y": 8
       },
-      "id": 4,
-      "title": "Trace Explorer",
-      "type": "tempo-search",
+      "id": 3,
+      "title": "Trace Duration by Service",
+      "type": "bargauge",
       "targets": [
         {
           "datasource": {
             "type": "tempo",
             "uid": "Tempo"
           },
-          "query": "{service=~\".+\"}",
+          "query": "{resource.service.name=~\".+\"}",
           "refId": "A"
         }
       ],
       "options": {
-        "tracesTable": {
-          "showHeader": true,
-          "traceName": "traceId",
-          "columns": [
-            {
-              "type": "field",
-              "label": "Trace ID",
-              "field": "traceId"
-            },
-            {
-              "type": "field",
-              "label": "Service",
-              "field": "service.name"
-            },
-            {
-              "type": "field",
-              "label": "Operation",
-              "field": "operation.name"
-            },
-            {
-              "type": "field",
-              "label": "Duration",
-              "field": "duration"
-            }
-          ],
-          "sortBy": [
-            {
-              "field": "startTime",
-              "order": "Descending"
-            }
-          ]
-        }
+        "displayMode": "vertical",
+        "legend": {
+          "calcs": ["lastNotNull", "max"],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
       }
     }
   ],
