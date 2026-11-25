@@ -28,7 +28,7 @@ logging:
   file:
     name: /var/log/app/${spring.application.name}/application.log
   pattern:
-    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - traceId=%X{traceId:-} spanId=%X{spanId:-} %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - traceId=%X{trace_id:-none} spanId=%X{span_id:-none} %msg%n"
   level:
     ru.service.t.consumer: DEBUG
     org.springframework.kafka: DEBUG

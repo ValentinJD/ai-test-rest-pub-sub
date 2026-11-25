@@ -39,7 +39,7 @@ services:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
     depends_on:
       - kafka
     networks:
@@ -63,7 +63,7 @@ services:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
     depends_on:
       - kafka
     networks:
@@ -87,7 +87,7 @@ services:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar"
+      JAVA_TOOL_OPTIONS: "-javaagent:/app/otel-agent.jar -Dotel.javaagent.logging.mdc.enabled=true -Dotel.javaagent.logging.mdc.event-types=span"
     depends_on:
       - kafka
     networks:
