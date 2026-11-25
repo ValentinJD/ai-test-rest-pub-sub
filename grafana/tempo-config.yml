@@ -22,6 +22,22 @@ ingester:
 compactor:
   compaction:
     compaction_window: 1h
+    compaction_cycle: 30s
+
+metrics_generator:
+  registry:
+    collection_interval: 10s
+  processor:
+    span_metrics:
+      dimensions:
+        - service.name
+        - span.name
+        - span.kind
+        - status.code
+  storage:
+    path: /tmp/metrics-generator
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
 
 storage:
   trace:
