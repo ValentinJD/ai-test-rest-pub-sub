@@ -8,4 +8,5 @@ WORKDIR /app
 COPY --from=build /build/rest-service/target/rest-service-*.jar app.jar
 COPY ../otel-agent.jar /app/otel-agent.jar
 EXPOSE 8081
-ENTRYPOINT ["sh", "-c", "java -javaagent:/app/otel-agent.jar -Dotel.java.disabled-instrumentations=log4j-context-data,jboss-logmanager,log4j2,slf4j,logback -jar app.jar"]
+EXPOSE 5005
+ENTRYPOINT ["sh", "-c", "java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005 -javaagent:/app/otel-agent.jar -Dotel.java.disabled-instrumentations=log4j-context-data,jboss-logmanager,log4j2,slf4j,logback -jar app.jar"]

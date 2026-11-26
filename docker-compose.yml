@@ -33,6 +33,7 @@ services:
       dockerfile: rest-service/Dockerfile
     ports:
       - "8081:8081"
+      - "5005:5005"
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: rest-service
@@ -57,6 +58,8 @@ services:
     build:
       context: .
       dockerfile: producer-service/Dockerfile
+    ports:
+      - "5006:5005"
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: producer-service
@@ -81,6 +84,8 @@ services:
     build:
       context: .
       dockerfile: consumer-service/Dockerfile
+    ports:
+      - "5007:5005"
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       OTEL_SERVICE_NAME: consumer-service

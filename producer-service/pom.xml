@@ -15,6 +15,13 @@
     <description>Kafka producer service</description>
 
     <dependencies>
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Spring Boot Starter WebFlux (reactive types) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
